@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>System greets user 006</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to bottom, #e6f7ff, #ffffff);
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      max-width: 450px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      position: relative;
+      overflow-y: auto;
+      max-height: 80vh;
+    }
+    #home img,
+    #modal1 img {
+      max-width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      font-size: 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin: 12px 8px 8px 8px;
+      min-width: 90px;
+    }
+    button:hover {
+      background: #357abd;
+    }
+    .small-button {
+      background: none;
+      color: #4a90e2;
+      border: none;
+      font-weight: bold;
+      padding: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: color 0.3s;
+      margin: 10px auto 0 auto;
+      display: block;
+      user-select: none;
+      width: fit-content;
+    }
+    h1 {
+      color: #4a90e2;
+      font-size: 2em;
+      animation: bounce 2s infinite;
+      margin-bottom: 18px;
+    }
+    h2 {
+      color: #4a90e2;
+      font-size: 2em;
+      animation: bounce 2s infinite;
+      margin-bottom: 18px;
+    }
+    h3 {
+      color: #4a90e2;
+      font-size: 2em;
+      animation: bounce 2s infinite;
+      margin-bottom: 18px;
+    }
+    @keyframes bounce {
+      0%,20%,50%,80%,100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    p {
+      font-size: 1.1em;
+      color: #333;
+      margin: 18px auto 20px auto;
+      max-width: 420px;
+      line-height: 1.4;
+    }
+    /* Icon rows container */
+    .icon-row {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 10px 0;
+    }
+    .icon {
+      width: 80px;
+      height: 80px;
+      font-size: 3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.3s;
+      user-select: none;
+    }
+    .icon:hover {
+      transform: scale(1.1);
+    }
+    /* Home page text */
+    #home h1 {
+      margin-bottom: 20px;
+      color: #4a90e2;
+      font-size: 2.4em;
+    }
+    /* Confetti styles */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffd700;
+      animation: fall 3s linear infinite;
+      pointer-events: none;
+      z-index: 20;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-100vh) rotate(0deg); }
+      100% { transform: translateY(100vh) rotate(360deg); }
+    }
+    /* Detail image styles */
+    #detail-img {
+      max-width: 400px;
+      margin-bottom: 10px;
+    }
+    /* Memory match game styles */
+    #game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    .card {
+      width: 60px;
+      height: 60px;
+      background: #4a90e2;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.5em;
+      color: white;
+      transition: background 0.3s;
+      user-select: none;
+    }
+    .card.flipped {
+      background: #f0f8ff;
+      color: #333;
+    }
+    .card.matched {
+      background: #d4edda;
+      cursor: default;
+    }
+    #game-result {
+      font-size: 1.2em;
+      color: #4a90e2;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Homepage -->
+  <div id="home">
+    <h2>Congratulations! Congratulations! Congratulations! <br>
+    Important things must be said three times!!!</h2>
+    <button onclick="showModal('modal0')">What?!! Σ(°ロ°)</button>
+  </div>
+  <!-- Modal 0: Memory Match Minigame -->
+  <div id="modal0" class="modal">
+    <div class="modal-content">
+      <h1>Memory Match!</h1>
+      <p>Match the pairs to win and proceed!</p>
+      <div id="game-board"></div>
+      <div id="game-result"></div>
+      <button onclick="startGame()">Start Game</button>
+    </div>
+  </div>
+  <!-- Modal 1: Graduated!! -->
+  <div id="modal1" class="modal">
+    <div class="modal-content">
+      <h1>You graduated!!</h1>
+      <h3>(ﾉ^ヮ^)ﾉ*・ﾟ✧. ݁₊ ⊹ . ݁˖٩(^ᗜ^ )و </h3>
+      <img src="wanning.png" alt="Congratulations Picture" /> <br>
+      <button onclick="showModal('modal2'), closeModal('modal1')">Next</button>
+    </div>
+  </div>
+  <!-- Modal 2: Title, icons, text, icons, buttons -->
+  <div id="modal2" class="modal" aria-modal="true" role="dialog" aria-labelledby="modal2-title">
+    <div class="modal-content">
+      <h1 id="modal2-title">You're Amazing!</h1>
+      <!-- First row: 3 icons horizontally aligned -->
+      <div class="icon-row">
+        <div class="icon" onclick="showImageDetail('aimijoongdok.jpg', 'Memory 1')">🌟</div>
+        <div class="icon" onclick="showImageDetail('aimi.jpg', 'Memory 2')">📸</div>
+        <div class="icon" onclick="showImageDetail('aimiwork.jpg', 'Grad Hat')">🐝</div>
+      </div>
+      <!-- Text below first row -->
+      <p>
+        <span id="typed-text"></span>
+      </p>
+      <!-- Second row: 3 icons -->
+      <div class="icon-row">
+        <div class="icon" onclick="showImageDetail('aiminis.jpg', 'Memory 4')">🎬</div>
+        <div class="icon" onclick="showImageDetail('aimipepel.jpg', 'Memory 5')">🌸</div>
+        <div class="icon" onclick="showImageDetail('aimicheng.jpg', 'Memory 6')">☕</div>
+      </div>
+      <!-- Buttons below icons row -->
+      <button onclick="showModal('modal6'), closeModal('modal2')">Next</button>
+    </div>
+  </div>
+  <!-- Modal 4: Image Detail -->
+  <div id="modal4" class="modal">
+    <div class="modal-content">
+      <img id="detail-img" src="" alt="Detail" style="max-width: 100%; border-radius: 10px;" />
+      <p id="detail-text">A special memory from your journey!</p>
+      <button onclick="closeModal('modal4')">Close</button>
+    </div>
+  </div>
+  <!-- Modal 6: Thank You Modal -->
+  <div id="modal6" class="modal">
+    <div class="modal-content">
+      <h1>Thank you!!</h1>
+      <p>
+        Thank you for being an amazing friend and for all the memories we've shared. 
+        I appreciate all our times together and will treasure them forever. 
+        We've been through many twists and turns, and I lack a lot of things and may not be the best among others,
+        but despite everything, you are always my closest friend. <br> <br>
+        Your graduation is just the beginning of even greater adventures. Keep shining! 🎓❤️ <br> <br>
+        Hope you enjoyed this silly little short journey (ꈍᴗꈍ)
+      </p>
+      <button onclick="closeAll()">Close</button>
+      <button class="small-button" style="text-decoration: none" onclick="showModal('modal7')">um...(◞‸◟；)</button>
+    </div>
+  </div>
+  <!-- Modal 7: Apology Modal -->
+  <div id="modal7" class="modal">
+    <div class="modal-content">
+      <p>
+        Sorry I didn't get to go to your convocation.. and sorry for the very late, very humble present.. 
+        it took me some time with trial and error, but I did my best coding this (ง•̀_•́)ง
+      </p>
+      <button onclick="closeModal('modal7')">Dismiss</button>
+    </div>
+  </div>
+  <script>
+    function showModal(modalId) {
+      document.getElementById(modalId).style.display = 'flex';
+      if (modalId === 'modal1') {
+        createConfetti();
+      }
+      if (modalId === 'modal2') {
+        const text = "Here's to new beginnings, endless possibilities, and all the adventures ahead. You've worked so hard—now go shine! 🎓✨";
+        typeWriter(document.getElementById('typed-text'), text);
+      }
+    }
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+    function closeAll() {
+      closeModal('modal0');
+      closeModal('modal1');
+      closeModal('modal2');
+      closeModal('modal4');
+      closeModal('modal6');
+      closeModal('modal7');
+    }
+    // Typing effect function
+    function typeWriter(element, text, speed = 50) {
+      let i = 0;
+      element.innerHTML = '';
+      function type() {
+        if (i < text.length) {
+          element.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(type, speed);
+        }
+      }
+      type();
+    }
+    // Confetti animation function
+    function createConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        confetti.style.background = ['#ffd700', '#ff69b4', '#4a90e2'][Math.floor(Math.random() * 3)];
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 9000);
+      }
+    }
+    // Image detail function with custom captions
+    const captions = {
+      "Memory 1": "Aimi and her... children?!!",
+      "Memory 2": "OMG!! AIMI IN THE REALS!!",
+      "Grad Hat": "Aimi hard at work! How diligent! She never gets distracted by her boss!",
+      "Memory 4": "Where are they? What are they watching?",
+      "Memory 5": "Woah! Ethereal!! Are you an immortal master from somewhere?<br>my fav pic btw",
+      "Memory 6": "Themed cafe! Matchy fit!"
+    };
+    function showImageDetail(src, alt) {
+      document.getElementById('detail-img').src = src;
+      document.getElementById('detail-img').alt = alt;
+      document.getElementById('detail-text').innerHTML = captions[alt] || "A special memory!";
+      showModal('modal4');
+    }
+    // Memory match game functions
+    const cardsData = ['🎓', '🎓', '📜', '📜', '🎉', '🎉', '🏆', '🏆']; // Graduation-themed emojis: cap, diploma, party, trophy
+    let flippedCards = [];
+    let matchedPairs = 0;
+    function startGame() {
+      matchedPairs = 0;
+      flippedCards = [];
+      document.getElementById('game-result').innerText = '';
+      const board = document.getElementById('game-board');
+      board.innerHTML = '';
+      const shuffledCards = [...cardsData].sort(() => Math.random() - 0.5);
+      shuffledCards.forEach((emoji, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('data-emoji', emoji);
+        card.setAttribute('data-index', index);
+        card.onclick = () => flipCard(card);
+        board.appendChild(card);
+      });
+    }
+    function flipCard(card) {
+      if (flippedCards.length < 2 && !card.classList.contains('flipped') && !card.classList.contains('matched')) {
+        card.classList.add('flipped');
+        card.innerText = card.getAttribute('data-emoji');
+        flippedCards.push(card);
+        if (flippedCards.length === 2) {
+          setTimeout(checkMatch, 1000);
+        }
+      }
+    }
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      if (card1.getAttribute('data-emoji') === card2.getAttribute('data-emoji')) {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        matchedPairs++;
+        if (matchedPairs === cardsData.length / 2) {
+          document.getElementById('game-result').innerText = 'You won! Proceeding to congratulations...';
+          setTimeout(() => {
+            closeModal('modal0');
+            showModal('modal1');
+          }, 2000);
+        }
+      } else {
+        card1.classList.remove('flipped');
+        card1.innerText = '';
+        card2.classList.remove('flipped');
+        card2.innerText = '';
+      }
+      flippedCards = [];
+    }
+  </script>
+</body>
+</html>
